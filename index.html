@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Generator and Analyzer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>AI Text/Image Generator and Analyzer</h1>
+        
+        <section class="section">
+            <h2>Generate Text</h2>
+            <input type="text" id="textPrompt" placeholder="Enter your prompt for text generation">
+            <button id="generateTextBtn">Generate Text</button>
+            <div id="textResult" class="result"></div>
+        </section>
+        
+        <section class="section">
+            <h2>Generate Image</h2>
+            <input type="text" id="imagePrompt" placeholder="Enter your prompt for image generation">
+            <button id="generateImageBtn">Generate Image</button>
+            <div id="imageResult" class="result"></div>
+        </section>
+        
+        <section class="section">
+            <h2>Analyze Image</h2>
+            <input type="file" id="imageFile" accept="image/*">
+            <input type="text" id="analysisPrompt" placeholder="Enter your prompt for image analysis">
+            <button id="analyzeImageBtn">Analyze Image</button>
+            <div id="analysisResult" class="result"></div>
+        </section>
+    </div>
+
+    <script >document.getElementById('generateTextBtn').addEventListener('click', async () => {
+    const prompt = document.getElementById('textPrompt').value;
+    if (prompt) {
+        try {
+            const response = await fetch('/api/generate-text', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt })
+            });
+            if (!response.ok) throw new Error('Failed to generate text');
+            const data = await response.json();
+            const result = data.result;
+            document.getElementById('textResult').innerHTML = `<p>${result}</p>`;
+        } catch (error) {
+            document.getElementById('textResult').innerHTML = `<p>Error: ${error.message}</p>`;
+        }
+    }
+});
+
+document.getElementById('generateImageBtn').addEventListener('click', async () => {
+    const prompt = document.getElementById('imagePrompt').value;
+    if (prompt) {
+        try {
+            const response = await fetch('/api/generate-image', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt })
+            });
+            if (!response.ok) throw new Error('Failed to generate image');
+            const data = await response.json();
+            const imageUrl = data.imageUrl;
+            document.getElementById('imageResult').innerHTML = `<img src="${imageUrl}" alt="Generated Image">`;
+        } catch (error) {
+            document.getElementById('imageResult').innerHTML = `<p>Error: ${error.message}</p>`;
+        }
+    }
+});
+
+document.getElementById('analyzeImageBtn').addEventListener('click', async () => {
+    const fileInput = document.getElementById('imageFile');
+    const prompt = document.getElementById('analysisPrompt').value;
+    if (fileInput.files[0] && prompt) {
+        try {
+            const formData = new FormData();
+            formData.append('image', fileInput.files[0]);
+            formData.append('prompt', prompt);
+            const response = await fetch('/api/analyze-image', {
+                method: 'POST',
+                body: formData
+            });
+            if (!response.ok) throw new Error('Failed to analyze image');
+            const data = await response.json();
+            const result = data.result;
+            document.getElementById('analysisResult').innerHTML = `<p>${result}</p>`;
+        } catch (error) {
+            document.getElementById('analysisResult').innerHTML = `<p>Error: ${error.message}</p>`;
+        }
+    }
+});
+</script>
+</body>
+</html>
